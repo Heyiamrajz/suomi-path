@@ -1,0 +1,11 @@
+{
+  "name": "suomi-opettaja",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@supabase/supabase-js": "^2.0.0"
+  }
+}
