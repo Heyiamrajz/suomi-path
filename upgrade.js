@@ -1,5 +1,5 @@
 (()=>{
-const cfg=Object.freeze({url:'https://byzorsvovhwvuhpaibay.supabase.co',key:'sb_publishable_2gW4pQesv0O6KiQyccIePQ_E-xHiGaS'});let client=null,session4=null;
+const cfg=Object.freeze({url:'https://byzorsvovhwvuhpaibay.supabase.co',key:'sb_publishable_2gW4pQesv0O6KiQyccIePQ_E-xHiGaS'});let client=window.learningClient||null,session4=null;
 const el=()=>document.getElementById('view');const status=t=>{let p=$('cloudstatus');if(p)p.textContent=t};
 async function connect(){if(!cfg.url||!cfg.key)throw Error('Configure Supabase first');if(!client){const lib=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');client=lib.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});client.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;setTimeout(()=>go('Cloud & Account'),0)}}); }let r=await client.auth.getSession();if(r.error)throw r.error;session4=r.data.session;return client}
 async function run(fn){try{await fn()}catch(e){status(/rate limit|too many requests/i.test(e.message||'')?'Email limit reached. Wait before requesting another link, or use your existing signed-in session. Local study still works.':e.message||'Operation failed')}}
