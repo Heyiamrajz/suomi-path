@@ -1,0 +1,6 @@
+SuomiOpettaja/curriculum.json
+SuomiOpettaja/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+build/
+*.xcuserstate
+xcuserdata/
+SuomiOpettaja/Assets.xcassets/BrandMark.imageset/BrandMark.png
