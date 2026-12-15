@@ -1,0 +1,57 @@
+name: Build Suomi Opettaja Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'course-content.js'
+      - 'ios/generate-curriculum.cjs'
+      - 'ios/generate-icon.cjs'
+      - '.github/workflows/android-build.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Validate curriculum and copy offline assets
+        run: |
+          node --test ios/Tests/curriculum.test.cjs
+          node android/prepare-assets.cjs
+          cmp ios/SuomiOpettaja/curriculum.json android/app/src/main/assets/curriculum.json
+      - name: Test learning logic
+        run: |
+          mkdir -p /tmp/suomi-test
+          javac -d /tmp/suomi-test android/app/src/main/java/com/heyiamrajz/suomiopettaja/StudyRules.java android/tests/StudyRulesTest.java
+          java -cp /tmp/suomi-test StudyRulesTest
+      - name: Build signed testing APK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          gradle -p android :app:assembleDebug --no-daemon
+          mkdir -p android/dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/dist/SuomiOpettaja.apk
+      - name: Verify APK signature and offline permissions
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/dist/SuomiOpettaja.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging android/dist/SuomiOpettaja.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions android/dist/SuomiOpettaja.apk > /tmp/permissions
+          if grep -F 'android.permission.INTERNET' /tmp/permissions; then exit 1; fi
+          unzip -l android/dist/SuomiOpettaja.apk | grep 'assets/curriculum.json'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuomiOpettaja-Android-APK
+          path: android/dist/SuomiOpettaja.apk
+          if-no-files-found: error
