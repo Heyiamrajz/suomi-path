@@ -1,0 +1,40 @@
+name: Build Suomi Opettaja iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'course-content.js'
+      - '.github/workflows/ios-build.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate and validate bundled materials
+        run: |
+          node --test ios/Tests/curriculum.test.cjs
+          node ios/generate-icon.cjs
+      - name: Test Swift progress logic
+        run: |
+          swiftc ios/SuomiOpettaja/Models.swift ios/Tests/ProgressChecks.swift -o /tmp/suomi-checks
+          /tmp/suomi-checks ios/SuomiOpettaja/curriculum.json
+      - name: Build unsigned iPhone app
+        run: |
+          xcodebuild -project ios/SuomiOpettaja.xcodeproj -target SuomiOpettaja -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT="$PWD/ios/build" build
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R ios/build/Release-iphoneos/SuomiOpettaja.app "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          /usr/bin/zip -qr "$GITHUB_WORKSPACE/SuomiOpettaja-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuomiOpettaja-unsigned-IPA
+          path: SuomiOpettaja-unsigned.ipa
+          if-no-files-found: error
