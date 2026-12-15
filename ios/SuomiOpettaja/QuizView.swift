@@ -5,11 +5,16 @@ struct QuizView: View {
     @EnvironmentObject var speech: FinnishSpeech
     @Environment(\.dismiss) private var dismiss
     let title: String, questions: [Question], chapter: Chapter?
-    @State private var index = 0, score = 0, gain = 0
-    @State private var answer = "", choices: [String] = [], words: [String] = []
+    @State private var index = 0
+    @State private var score = 0
+    @State private var gain = 0
+    @State private var answer = ""
+    @State private var choices: [String] = []
+    @State private var words: [String] = []
     @State private var picked: [Int] = []
     @State private var answerCorrect: Bool? = nil
-    @State private var finished = false, confirmingExit = false
+    @State private var finished = false
+    @State private var confirmingExit = false
     @FocusState private var inputFocused: Bool
     var current: Question? { index < questions.count ? questions[index] : nil }
     var body: some View {
