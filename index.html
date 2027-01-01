@@ -1422,6 +1422,24 @@ items.forEach(function(it){var b=document.createElement('button');b.textContent=
 function mark(k){nav.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)})}
 function speak(t,slow){try{var u=new SpeechSynthesisUtterance(t);u.lang='fi-FI';u.rate=slow?0.65:0.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function openView(v){panel.style.display='none';mark(v==='path'?'lessons':v==='kuuntele'?'listening':'');var b=document.querySelector('#nav [data-view="'+v+'"]');if(b)b.click();window.scrollTo({top:0,behavior:'smooth'})}
+function shell(title,body){panel.style.display='block';panel.scrollTop=0;content.innerHTML='<button class="ghost" onclick="window.sqHome()">← Back to Home</button><h1 style="margin:14px 0">'+title+'</h1>'+body+'<button class="ghost" onclick="window.sqHome()">← Back to Home</button>'}
+window.sqHome=function(){panel.style.display='none';mark('');var b=document.querySelector('#nav [data-view="home"]');if(b)b.click();window.scrollTo({top:0,behavior:'smooth'})};
+function go(k){
+ mark(k);
+ if(k==='start'){shell('Start here','<div class="card"><p>New here? Do these three things. First, learn today\'s 7 words. Second, do one short lesson. Third, listen once and repeat out loud.</p><button class="big" id="sq-go-words">1. Start with 7 Words a Day</button><button class="big" id="sq-go-lessons">2. Open lessons</button><button class="big" id="sq-go-listening">3. Listen and repeat</button></div>');document.getElementById('sq-go-words').onclick=function(){go('words')};document.getElementById('sq-go-lessons').onclick=function(){openView('path')};document.getElementById('sq-go-listening').onclick=function(){openView('kuuntele')};return}
+ if(k==='lessons'){openView('path');return}
+ if(k==='listening'){openView('kuuntele');return}
+ if(k==='words'){
+   var day=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5)%30;
+   var opts='';for(var i=0;i<30;i++)opts+='<option value="'+i+'"'+(i===day?' selected':'')+'>Day '+(i+1)+'</option>';
+   shell('7 Words a Day','<div class="card"><p>30 days, 7 words a day, 210 useful words. Tap Listen, say the word out loud, then check the meaning.</p><label>Choose day <select id="sq-day">'+opts+'</select></label><div id="sq-list"></div><button class="big" id="sq-quiz">Quick quiz</button><div id="sq-q"></div></div>');
+   function render(d){var list=document.getElementById('sq-list');list.innerHTML='';WORDS.slice(d*7,d*7+7).forEach(function(w){var row=document.createElement('div');row.className='sq-word';row.innerHTML='<span><b>'+w[0]+'</b> <span style="opacity:.65">'+w[1]+'</span></span>';var b=document.createElement('button');b.textContent='Listen';b.onclick=function(){speak(w[0])};row.appendChild(b);list.appendChild(row)})}
+   render(day);
+   document.getElementById('sq-day').onchange=function(e){render(+e.target.value);document.getElementById('sq-q').innerHTML=''};
+   document.getElementById('sq-quiz').onclick=function(){var d=+document.getElementById('sq-day').value;var set=WORDS.slice(d*7,d*7+7);var w=set[Math.floor(Math.random()*7)];var q=document.getElementById('sq-q');q.innerHTML='<p><b>What does '+w[0]+' mean?</b></p>';set.slice().sort(function(){return Math.random()-.5}).slice(0,4).concat([w]).filter(function(v,i,a){return a.indexOf(v)===i}).slice(0,4).forEach(function(o){var b=document.createElement('button');b.className='ghost';b.style.margin='4px';b.textContent=o[1];b.onclick=function(){b.textContent=o[1]+(o===w?' ✓ Correct':' ✗ Try again')};q.appendChild(b)})};
+   return}
+}
+
 mark('');
 })();
 </script>
