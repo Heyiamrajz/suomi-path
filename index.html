@@ -1396,13 +1396,7 @@ document.addEventListener("DOMContentLoaded", init);
 </script>
 
 <style>
-#sq-nav{position:fixed;top:0;left:0;right:0;z-index:9999;background:var(--pine-d,#084433);color:#fff;display:flex;gap:4px;align-items:center;padding:8px 10px;overflow-x:auto;font-family:Nunito,system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-#sq-nav b{white-space:nowrap;margin-right:6px}
-#sq-nav button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:7px 13px;font-weight:800;white-space:nowrap;cursor:pointer}
-#sq-nav button.on{background:#fff;color:#084433}
-body{padding-top:52px !important}
-#nav{display:none !important}
-#sq-panel{position:fixed;inset:0;top:52px;z-index:9997;background:var(--bg,#eef4f7);color:var(--ink,#122b36);overflow:auto;padding:20px 16px 40px;display:none;font-family:Nunito,system-ui,sans-serif}
+#sq-panel{position:fixed;inset:0;top:0;z-index:9997;background:var(--bg,#eef4f7);color:var(--ink,#122b36);overflow:auto;padding:20px 16px 40px;display:none;font-family:Nunito,system-ui,sans-serif}
 #sq-panel .wrap{max-width:760px;margin:0 auto}
 #sq-panel .card{background:var(--surface,#fff);border:1px solid var(--line,#d8e5ec);border-radius:18px;padding:18px;margin:12px 0}
 #sq-panel .big{display:block;width:100%;background:var(--pine,#0d5c46);color:#fff;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:900;cursor:pointer;margin:14px 0}
@@ -1411,19 +1405,18 @@ body{padding-top:52px !important}
 .sq-word{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line,#d8e5ec);font-size:18px}
 .sq-word button{border:0;background:var(--chip,#e6f0f5);border-radius:999px;padding:4px 12px;cursor:pointer}
 </style>
-<nav id="sq-nav" aria-label="Suomi Quest menu"><b>Suomi Quest</b></nav>
 <div id="sq-panel"><div class="wrap" id="sq-content"></div></div>
 <script>
 (function(){
 var WORDS=[["talo", "house"], ["koti", "home"], ["kaupunki", "city"], ["katu", "street"], ["kauppa", "shop"], ["ruoka", "food"], ["vesi", "water"], ["kahvi", "coffee"], ["leipä", "bread"], ["maito", "milk"], ["aamu", "morning"], ["ilta", "evening"], ["yö", "night"], ["päivä", "day"], ["viikko", "week"], ["vuosi", "year"], ["tänään", "today"], ["huomenna", "tomorrow"], ["eilen", "yesterday"], ["nyt", "now"], ["ystävä", "friend"], ["perhe", "family"], ["lapsi", "child"], ["nainen", "woman"], ["mies", "man"], ["opettaja", "teacher"], ["oppilas", "student"], ["työ", "work"], ["koulu", "school"], ["toimisto", "office"], ["bussi", "bus"], ["juna", "train"], ["auto", "car"], ["pyörä", "bicycle"], ["asema", "station"], ["lippu", "ticket"], ["matka", "trip"], ["kartta", "map"], ["osoite", "address"], ["puhelin", "phone"], ["raha", "money"], ["hinta", "price"], ["pankki", "bank"], ["kortti", "card"], ["kuitti", "receipt"], ["alennus", "discount"], ["ostaa", "to buy"], ["myydä", "to sell"], ["maksaa", "to pay"], ["tilata", "to order"], ["syödä", "to eat"], ["juoda", "to drink"], ["nukkua", "to sleep"], ["herätä", "to wake"], ["juosta", "to run"], ["kävellä", "to walk"], ["istua", "to sit"], ["seistä", "to stand"], ["katsoa", "to watch"], ["kuunnella", "to listen"], ["puhua", "to speak"], ["sanoa", "to say"], ["kysyä", "to ask"], ["vastata", "to answer"], ["ymmärtää", "to understand"], ["oppia", "to learn"], ["opettaa", "to teach"], ["lukea", "to read"], ["kirjoittaa", "to write"], ["muistaa", "to remember"], ["iso", "big"], ["pieni", "small"], ["uusi", "new"], ["vanha", "old"], ["hyvä", "good"], ["huono", "bad"], ["helppo", "easy"], ["vaikea", "difficult"], ["nopea", "fast"], ["hidas", "slow"], ["kuuma", "hot"], ["kylmä", "cold"], ["lämmin", "warm"], ["viileä", "cool"], ["kaunis", "beautiful"], ["ruma", "ugly"], ["puhdas", "clean"], ["likainen", "dirty"], ["turvallinen", "safe"], ["vaarallinen", "dangerous"], ["punainen", "red"], ["sininen", "blue"], ["vihreä", "green"], ["keltainen", "yellow"], ["musta", "black"], ["valkoinen", "white"], ["harmaa", "grey"], ["ruskea", "brown"], ["oranssi", "orange"], ["vaaleanpunainen", "pink"], ["yksi", "one"], ["kaksi", "two"], ["kolme", "three"], ["neljä", "four"], ["viisi", "five"], ["kuusi", "six"], ["seitsemän", "seven"], ["kahdeksan", "eight"], ["yhdeksän", "nine"], ["kymmenen", "ten"], ["maanantai", "Monday"], ["tiistai", "Tuesday"], ["keskiviikko", "Wednesday"], ["torstai", "Thursday"], ["perjantai", "Friday"], ["lauantai", "Saturday"], ["sunnuntai", "Sunday"], ["kuukausi", "month"], ["kevät", "spring"], ["kesä", "summer"], ["syksy", "autumn"], ["talvi", "winter"], ["sade", "rain"], ["lumi", "snow"], ["aurinko", "sun"], ["tuuli", "wind"], ["pilvi", "cloud"], ["meri", "sea"], ["järvi", "lake"], ["metsä", "forest"], ["koira", "dog"], ["kissa", "cat"], ["lintu", "bird"], ["kala", "fish"], ["hevonen", "horse"], ["puu", "tree"], ["kukka", "flower"], ["lehti", "leaf"], ["kivi", "stone"], ["taivas", "sky"], ["käsi", "hand"], ["jalka", "foot"], ["pää", "head"], ["silmä", "eye"], ["korva", "ear"], ["suu", "mouth"], ["nenä", "nose"], ["sydän", "heart"], ["selkä", "back"], ["vatsa", "stomach"], ["lääkäri", "doctor"], ["sairaala", "hospital"], ["lääke", "medicine"], ["kipu", "pain"], ["kuume", "fever"], ["terveys", "health"], ["apteekki", "pharmacy"], ["ajanvaraus", "appointment"], ["resepti", "prescription"], ["apu", "help"], ["keittiö", "kitchen"], ["kylpyhuone", "bathroom"], ["makuuhuone", "bedroom"], ["olohuone", "living room"], ["ovi", "door"], ["ikkuna", "window"], ["pöytä", "table"], ["tuoli", "chair"], ["sänky", "bed"], ["avain", "key"], ["vaate", "clothing"], ["paita", "shirt"], ["housut", "trousers"], ["takki", "coat"], ["kengät", "shoes"], ["hattu", "hat"], ["hanskat", "gloves"], ["huivi", "scarf"], ["laukku", "bag"], ["kello", "clock"], ["kirja", "book"], ["vihko", "notebook"], ["kynä", "pen"], ["paperi", "paper"], ["tietokone", "computer"], ["internet", "internet"], ["sähköposti", "email"], ["salasana", "password"], ["viesti", "message"], ["kuva", "picture"], ["ravintola", "restaurant"], ["menu", "menu"], ["pöytävaraus", "table booking"], ["lasku", "bill"], ["tarjoilija", "waiter"], ["annos", "portion"], ["maukas", "tasty"], ["suola", "salt"], ["sokeri", "sugar"], ["tee", "tea"], ["kokous", "meeting"], ["projekti", "project"], ["tiimi", "team"], ["johtaja", "manager"], ["asiakas", "customer"], ["palvelu", "service"], ["laatu", "quality"], ["turvallisuus", "safety"], ["tauko", "break"], ["palkka", "salary"]];
-var nav=document.getElementById('sq-nav'),panel=document.getElementById('sq-panel'),content=document.getElementById('sq-content');
-var items=[['Start','start'],['Lessons','lessons'],['Words','words'],['Listening','listening']];
-items.forEach(function(it){var b=document.createElement('button');b.textContent=it[0];b.dataset.k=it[1];b.onclick=function(){go(it[1])};nav.appendChild(b)});
-function mark(k){nav.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)})}
+var panel=document.getElementById('sq-panel'),content=document.getElementById('sq-content');
+function mark(k){var n=document.getElementById('nav');if(n)n.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.view===k)})}
+function addWordsToMenu(){var n=document.getElementById('nav');if(!n||n.querySelector('[data-view="words"]'))return;var b=document.createElement('button');b.textContent='Sanat · 7 Words';b.dataset.view='words';b.onclick=function(){go('words')};n.appendChild(b)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(addWordsToMenu,0)});else setTimeout(addWordsToMenu,0);
 function speak(t,slow){try{var u=new SpeechSynthesisUtterance(t);u.lang='fi-FI';u.rate=slow?0.65:0.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function openView(v){panel.style.display='none';mark(v==='path'?'lessons':v==='kuuntele'?'listening':'');var b=document.querySelector('#nav [data-view="'+v+'"]');if(b)b.click();window.scrollTo({top:0,behavior:'smooth'})}
+function openView(v){panel.style.display='none';mark(v);var b=document.querySelector('#nav [data-view="'+v+'"]');if(b)b.click();window.scrollTo({top:0,behavior:'smooth'})}
 function shell(title,body){panel.style.display='block';panel.scrollTop=0;content.innerHTML='<button class="ghost" onclick="window.sqHome()">← Back to Home</button><h1 style="margin:14px 0">'+title+'</h1>'+body+'<button class="ghost" onclick="window.sqHome()">← Back to Home</button>'}
-window.sqHome=function(){panel.style.display='none';mark('');var b=document.querySelector('#nav [data-view="home"]');if(b)b.click();window.scrollTo({top:0,behavior:'smooth'})};
+window.sqHome=function(){panel.style.display='none';mark('home');var b=document.querySelector('#nav [data-view="home"]');if(b)b.click();window.scrollTo({top:0,behavior:'smooth'})};
 function go(k){
  mark(k);
  if(k==='start'){shell('Start here','<div class="card"><p>New here? Do these three things. First, learn today\'s 7 words. Second, do one short lesson. Third, listen once and repeat out loud.</p><button class="big" id="sq-go-words">1. Start with 7 Words a Day</button><button class="big" id="sq-go-lessons">2. Open lessons</button><button class="big" id="sq-go-listening">3. Listen and repeat</button></div>');document.getElementById('sq-go-words').onclick=function(){go('words')};document.getElementById('sq-go-lessons').onclick=function(){openView('path')};document.getElementById('sq-go-listening').onclick=function(){openView('kuuntele')};return}
@@ -1440,7 +1433,7 @@ function go(k){
    return}
 }
 
-mark('');
+mark('home');
 })();
 </script>
 </body>
