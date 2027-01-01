@@ -243,7 +243,7 @@ footer{margin:44px 0 30px;color:var(--muted);font-size:14px;text-align:center}
       </div>
     </div>
   </div>
-  <div style="height:10px"></div>
+  <div id="mode-status" role="status" style="font-weight:800;font-size:14px;padding:6px 2px 10px">English explanation · Kirjakieli (book / exam)</div>
 </div></header>
 <main class="wrap"><div id="view"></div>
 <footer>Suomi Quest · A0 → B1 · Dialogue first, rule second, speak third — joka päivä, every day.<br>
@@ -1379,13 +1379,16 @@ function init() {
   document.querySelectorAll("#seg-register button").forEach(b => b.onclick = () => {
     S.register = b.dataset.val;
     document.querySelectorAll("#seg-register button").forEach(x => x.classList.toggle("on", x === b));
+    try{localStorage.setItem("sq-register",S.register)}catch(e){}
     toast(S.register === "puhe" ? "Puhekieli — spoken Finnish" : "Kirjakieli — book / exam Finnish");
-    if (["unit","dialogue","work"].includes(S.view)) go(S.view, S.arg);
+    go(S.view, S.arg); if(window.sqApplyModes)window.sqApplyModes();
   });
   document.querySelectorAll("#seg-lang button").forEach(b => b.onclick = () => {
     S.lang = b.dataset.val;
     document.querySelectorAll("#seg-lang button").forEach(x => x.classList.toggle("on", x === b));
+    try{localStorage.setItem("sq-lang",S.lang)}catch(e){}
     toast(S.lang === "ne" ? "नेपाली explanation on" : "English explanation on");
+    go(S.view, S.arg); if(window.sqApplyModes)window.sqApplyModes();
   });
   $("#brand").onclick = () => go("home");
   renderStats();
@@ -1434,6 +1437,106 @@ function go(k){
 }
 
 mark('home');
+})();
+</script>
+
+<script>
+/* Mode engine: English/Nepali + Kirjakieli/Puhekieli actually change the page */
+(function(){
+var NE=[
+["Learn Finnish by playing, every day.","हरेक दिन खेल्दै फिनिस सिक्नुहोस्।"],
+["Dialogue first, then the rule, then you speak. Chapters, everyday units, work phrases, easy news and YKI practice — everything inside this one game, no need to leave.","पहिला कुराकानी, त्यसपछि नियम, त्यसपछि तपाईं बोल्नुहोस्। पाठ, दैनिक इकाइ, कामका वाक्य, सजिलो समाचार र YKI अभ्यास — सबै यही खेलभित्र, बाहिर जानु पर्दैन।"],
+["Today — start here","आज — यहाँबाट सुरु गर्नुहोस्"],
+["Four short quests. Five to ten minutes is enough; daily beats long.","चार छोटा अभ्यास। पाँचदेखि दस मिनेट पुग्छ; हरेक दिन गर्नु लामो गर्नुभन्दा राम्रो।"],
+["Everything in one place","सबै कुरा एकै ठाउँमा"],
+["The chapter path — Suomea kunnolla, 30 chapters","पाठको बाटो — Suomea kunnolla, ३० पाठ"],
+["Rule first in plain words, then flashcards, exercises, phrases and speaking. Tap a chapter to open it.","पहिला सजिलो शब्दमा नियम, त्यसपछि कार्ड, अभ्यास, वाक्य र बोल्ने अभ्यास। पाठ खोल्न थिच्नुहोस्।"],
+["Everyday Finland — 27 units, A0 to B1","दैनिक फिनल्यान्ड — २७ इकाइ, A0 देखि B1"],
+["Each unit: a real dialogue in kirjakieli and puhekieli, the pattern, vocabulary, a short story, culture note, writing and a real-life mission. Use the toggles at the top to switch register and explanation language.","हरेक इकाइमा: किताबी र बोलचालको कुराकानी, ढाँचा, शब्द, छोटो कथा, संस्कृति, लेखाइ र वास्तविक काम। माथिको बटनबाट भाषा बदल्नुहोस्।"],
+["Listening — everything inside the game","सुन्ने अभ्यास — सबै खेलभित्र"],
+["Easy news, dictation and hands-free rounds. Your ears learn first; your mouth follows.","सजिलो समाचार, सुनेर लेख्ने र हात नचलाई सुन्ने अभ्यास। पहिला कानले सिक्छ, त्यसपछि मुखले।"],
+["Goal:","लक्ष्य:"],["Tavoite · Goal:","लक्ष्य:"],
+["Dialogue","कुराकानी"],["Pattern","ढाँचा"],["Culture","संस्कृति"],["Vocabulary","शब्दहरू"],
+["Useful phrases","काम लाग्ने वाक्यहरू"],["Read & listen","पढ्नुहोस् र सुन्नुहोस्"],["Write","लेख्नुहोस्"],
+["Key points","मुख्य कुराहरू"],["Remember","सम्झनुहोस्"],["Rule first","पहिला नियम"],["Common mistake:","सामान्य गल्ती:"],
+["Flashcards","कार्डहरू"],["Exercises","अभ्यासहरू"],["Checklist","जाँच सूची"],["Speak aloud","ठूलो स्वरमा बोल्नुहोस्"],
+["Listen, shadow it, then say it yourself.","सुन्नुहोस्, सँगै भन्नुहोस्, त्यसपछि आफै भन्नुहोस्।"],
+["Exam link:","परीक्षासँग सम्बन्ध:"],["Hide English","अंग्रेजी लुकाउनुहोस्"],["Show English","अंग्रेजी देखाउनुहोस्"],
+["Listen to all","सबै सुन्नुहोस्"],["Open →","खोल्नुहोस् →"],["Start · Aloita","सुरु गर्नुहोस्"],
+["XP earned","XP कमाइयो"],["Chapters done","पाठ सकियो"],["Arki units done","दैनिक इकाइ सकियो"],["Words collected","शब्द जम्मा भयो"],
+["Your 12-week plan","तपाईंको १२ हप्ताको योजना"],
+["Follow the book order. Finish a chapter, mark it done, collect the XP.","किताबको क्रममा जानुहोस्। पाठ सक्नुहोस्, सकियो भनेर चिन्ह लगाउनुहोस्, XP लिनुहोस्।"],
+["In brackets: how Finns really say it (puhekieli).","कोष्ठकमा: फिनिसहरूले साँच्चै बोल्ने तरिका।"],
+["7 Words a Day","दिनका ७ शब्द"],["Quick quiz","छोटो प्रश्न"],["Choose day","दिन छान्नुहोस्"],["Listen","सुन्नुहोस्"],
+["30 days, 7 words a day, 210 useful words. Tap Listen, say the word out loud, then check the meaning.","३० दिन, दिनमा ७ शब्द, २१० काम लाग्ने शब्द। सुन्नुहोस् थिच्नुहोस्, शब्द ठूलो स्वरमा भन्नुहोस्, त्यसपछि अर्थ हेर्नुहोस्।"],
+["Back to Home","घर फर्कनुहोस्"]
+];
+var PUHE=[["Minä","Mä"],["minä","mä"],["Sinä","Sä"],["sinä","sä"],["Minun","Mun"],["minun","mun"],["Sinun","Sun"],["sinun","sun"],
+["Hänen","Sen"],["hänen","sen"],["Meidän","Meijän"],["meidän","meijän"],["Teidän","Teijän"],["teidän","teijän"],
+["Tämä","Tää"],["tämä","tää"],["Tuo","Toi"],["tuo","toi"],["Nämä","Nää"],["nämä","nää"],["Nuo","Noi"],["nuo","noi"],
+["olemme","ollaan"],["Olemme","Ollaan"],["olette","ootte"],["Olette","Ootte"],["ovat","on"],["Ovat","On"],
+["en ole","en oo"],["et ole","et oo"],["ei ole","ei oo"],["En ole","En oo"],["Ei ole","Ei oo"],
+["haluan","haluun"],["Haluun","Haluun"],["haluat","haluut"],["haluaa","haluu"],["Haluat","Haluut"],["Haluaa","Haluu"],
+["menen","meen"],["Menen","Meen"],["menet","meet"],["Menet","Meet"],
+["tiedän","tiän"],["Tiedän","Tiän"],["en tiedä","en tiä"],["katso","kato"],["Katso","Kato"],
+["kanssa","kaa"],["Kanssa","Kaa"],["sitten","sitte"],["Sitten","Sitte"],["paljon","paljo"],["Paljon","Paljo"],
+["vähän","vähä"],["Vähän","Vähä"],["todella","tosi"],["Todella","Tosi"],["kiitos","kiitti"],["Kiitos","Kiitti"],
+["anteeksi","sori"],["Anteeksi","Sori"],["näkemiin","moi moi"],["Näkemiin","Moi moi"],
+["kahvia","kahvii"],["maitoa","maitoo"],["missä","mis"],["Missä","Mis"],["mistä","mist"],["Mistä","Mist"],
+["mitä kuuluu","mitä kuuluu"],["kuinka","kuinka"]];
+function cur(id){var b=document.querySelector('#'+id+' button.on');return b?b.dataset.val:null}
+function walk(root,fn){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.parentElement&&/SCRIPT|STYLE/.test(n.parentElement.tagName))continue;fn(n)}}
+window.sqApplyModes=function(){
+ var lang=cur('seg-lang')||'en', reg=cur('seg-register')||'kirja';
+ var st=document.getElementById('mode-status');
+ if(st)st.textContent=(lang==='ne'?'नेपालीमा बुझाउने':'English explanation')+' · '+(reg==='puhe'?'Puhekieli (spoken, real life)':'Kirjakieli (book / exam)');
+ document.documentElement.lang=lang==='ne'?'ne':'en';
+ if(lang==='ne'){walk(document.body,function(n){var t=n.nodeValue;NE.forEach(function(p){if(t.indexOf(p[0])>-1)t=t.split(p[0]).join(p[1])});n.nodeValue=t})}
+ if(reg==='puhe'){
+   document.querySelectorAll('.fi-t,.reading,.phrase,.bubble,.sq-word b,[data-speak]').forEach(function(el){
+     walk(el,function(n){var t=n.nodeValue;PUHE.forEach(function(p){t=t.replace(new RegExp('\\b'+p[0]+'\\b','g'),p[1])});n.nodeValue=t});
+   });
+ }
+};
+document.addEventListener('DOMContentLoaded',function(){
+ try{
+  var r=localStorage.getItem('sq-register'),l=localStorage.getItem('sq-lang');
+  if(r&&r!=='kirja'){var b=document.querySelector('#seg-register button[data-val="'+r+'"]');if(b)b.click()}
+  if(l&&l!=='en'){var b2=document.querySelector('#seg-lang button[data-val="'+l+'"]');if(b2)b2.click()}
+ }catch(e){}
+ window.sqApplyModes();
+});
+/* re-apply after any in-page navigation/render */
+document.addEventListener('click',function(e){if(e.target.closest('#nav button,[data-act],#sq-panel button'))setTimeout(window.sqApplyModes,60)},true);
+})();
+</script>
+
+<style>
+/* Bottom navigation + manual dark mode */
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1a22;--surface:#12262f;--surface2:#17303c;--ink:#eaf4f8;--muted:#9db6c2;--line:#22414f;--pine:#2fbf8f;--pine-d:#1d9e6c;--lake:#4db2e8;--lake-d:#2f8fc4;--amber:#f5a84b;--amber-d:#d98a2b;--good:#3fd598;--good-bg:#123a2c;--bad-bg:#3d1d1d;--chip:#1b3644;--shadow:0 2px 0 rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
+:root[data-theme="light"]{color-scheme:light;--bg:#eef4f7;--surface:#ffffff;--surface2:#f2f8fa;--ink:#122b36;--muted:#5a7180;--line:#d8e5ec;--pine:#0d5c46;--pine-d:#084433;--lake:#146c9c;--lake-d:#0d4f73;--amber:#e8912d;--amber-d:#b96a14;--good:#1d9e6c;--good-bg:#e2f5ec;--bad-bg:#fdecec;--chip:#e6f0f5}
+.topbar{position:static}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:6px;max-width:min(96vw,860px);overflow-x:auto;padding:8px;background:var(--surface);border:2px solid var(--line);border-radius:999px;box-shadow:0 12px 34px rgba(0,0,0,.22);scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+#nav button{white-space:nowrap}
+#theme-toggle{border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;min-height:38px}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+@media(max-width:640px){#nav{max-width:97vw;padding:6px}#nav button{padding:8px 12px;font-size:13.5px}}
+</style>
+<script>
+(function(){
+ try{var t=localStorage.getItem('sq-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+ document.addEventListener('DOMContentLoaded',function(){
+  var nav=document.getElementById('nav'); if(nav)document.body.appendChild(nav);
+  var tg=document.querySelector('.toggles');
+  if(tg&&!document.getElementById('theme-toggle')){
+    var b=document.createElement('button');b.id='theme-toggle';b.type='button';
+    function label(){var dark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);b.textContent=dark?'☀ Light':'☾ Dark';b.setAttribute('aria-label','Toggle dark mode')}
+    b.onclick=function(){var dark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);var next=dark?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('sq-theme',next)}catch(e){}label()};
+    tg.appendChild(b);label();
+  }
+ });
 })();
 </script>
 </body>
