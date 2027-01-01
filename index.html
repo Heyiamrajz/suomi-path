@@ -241,6 +241,9 @@ footer{margin:44px 0 30px;color:var(--muted);font-size:14px;text-align:center}
       <div class="seg" id="seg-lang" role="group" aria-label="Explanation language">
         <button data-val="en" class="on">English</button><button data-val="ne">नेपाली</button>
       </div>
+      <div class="seg" id="seg-speed" role="group" aria-label="Speech speed">
+        <button data-val="slow">🐢 Slow</button><button data-val="normal" class="on">Normal</button>
+      </div>
     </div>
   </div>
   <div id="mode-status" role="status" style="font-weight:800;font-size:14px;padding:6px 2px 10px">English explanation · Kirjakieli (book / exam)</div>
@@ -284,12 +287,18 @@ function pickVoice() {
   } catch (e) { /* no tts */ }
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+/* Speech speed: Normal is a calm 0.78 by default, Slow is 0.62. Choice persists. */
+window.sqSpeechRate = function (slow) {
+  let v = null; try { v = localStorage.getItem("sq-speed"); } catch (e) {}
+  const base = v === "slow" ? 0.62 : 0.78;
+  return slow ? Math.min(base, 0.62) : base;
+};
 function speak(text, slow) {
   if (!("speechSynthesis" in window)) { toast("Audio is not supported in this browser."); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(String(text).replace(/\s+/g, " "));
   u.lang = "fi-FI"; if (fiVoice) u.voice = fiVoice;
-  u.rate = slow ? 0.62 : 0.92;
+  u.rate = window.sqSpeechRate(slow);
   speechSynthesis.speak(u);
 }
 function speakSeq(texts, slow, done) {
@@ -299,7 +308,7 @@ function speakSeq(texts, slow, done) {
   const next = () => {
     if (i >= texts.length) { if (done) done(); return; }
     const u = new SpeechSynthesisUtterance(texts[i++]);
-    u.lang = "fi-FI"; if (fiVoice) u.voice = fiVoice; u.rate = slow ? 0.62 : 0.9;
+    u.lang = "fi-FI"; if (fiVoice) u.voice = fiVoice; u.rate = window.sqSpeechRate(slow);
     u.onend = () => setTimeout(next, 260); u.onerror = () => setTimeout(next, 120);
     speechSynthesis.speak(u);
   };
@@ -1390,6 +1399,18 @@ function init() {
     toast(S.lang === "ne" ? "नेपाली explanation on" : "English explanation on");
     go(S.view, S.arg); if(window.sqApplyModes)window.sqApplyModes();
   });
+  document.querySelectorAll("#seg-speed button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#seg-speed button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    try { localStorage.setItem("sq-speed", b.dataset.val); } catch (e) {}
+    toast(b.dataset.val === "slow" ? "Speech: Slow 🐢" : "Speech: Normal");
+    if (window.sqApplyModes) window.sqApplyModes();
+  });
+  try {
+    const savedSpeed = localStorage.getItem("sq-speed");
+    if (savedSpeed === "slow" || savedSpeed === "normal") {
+      document.querySelectorAll("#seg-speed button").forEach(x => { const on = x.dataset.val === savedSpeed; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+    }
+  } catch (e) {}
   $("#brand").onclick = () => go("home");
   renderStats();
   go("home");
@@ -1416,7 +1437,7 @@ var panel=document.getElementById('sq-panel'),content=document.getElementById('s
 function mark(k){var n=document.getElementById('nav');if(n)n.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.view===k)})}
 function addWordsToMenu(){var n=document.getElementById('nav');if(!n||n.querySelector('[data-view="words"]'))return;var b=document.createElement('button');b.textContent='Sanat · 7 Words';b.dataset.view='words';b.onclick=function(){go('words')};n.appendChild(b)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(addWordsToMenu,0)});else setTimeout(addWordsToMenu,0);
-function speak(t,slow){try{var u=new SpeechSynthesisUtterance(t);u.lang='fi-FI';u.rate=slow?0.65:0.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(t,slow){try{var u=new SpeechSynthesisUtterance(t);u.lang='fi-FI';u.rate=window.sqSpeechRate?window.sqSpeechRate(slow):0.78;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function openView(v){panel.style.display='none';mark(v);var b=document.querySelector('#nav [data-view="'+v+'"]');if(b)b.click();window.scrollTo({top:0,behavior:'smooth'})}
 function shell(title,body){panel.style.display='block';panel.scrollTop=0;content.innerHTML='<button class="ghost" onclick="window.sqHome()">← Back to Home</button><h1 style="margin:14px 0">'+title+'</h1>'+body+'<button class="ghost" onclick="window.sqHome()">← Back to Home</button>'}
 window.sqHome=function(){panel.style.display='none';mark('home');var b=document.querySelector('#nav [data-view="home"]');if(b)b.click();window.scrollTo({top:0,behavior:'smooth'})};
@@ -1489,7 +1510,8 @@ function walk(root,fn){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT
 window.sqApplyModes=function(){
  var lang=cur('seg-lang')||'en', reg=cur('seg-register')||'kirja';
  var st=document.getElementById('mode-status');
- if(st)st.textContent=(lang==='ne'?'नेपालीमा बुझाउने':'English explanation')+' · '+(reg==='puhe'?'Puhekieli (spoken, real life)':'Kirjakieli (book / exam)');
+ var spd='normal';try{spd=localStorage.getItem('sq-speed')||'normal'}catch(e){}
+ if(st)st.textContent=(lang==='ne'?'नेपालीमा बुझाउने':'English explanation')+' · '+(reg==='puhe'?'Puhekieli (spoken, real life)':'Kirjakieli (book / exam)')+' · Speech: '+(spd==='slow'?'Slow 🐢':'Normal');
  document.documentElement.lang=lang==='ne'?'ne':'en';
  if(lang==='ne'){walk(document.body,function(n){var t=n.nodeValue;NE.forEach(function(p){if(t.indexOf(p[0])>-1)t=t.split(p[0]).join(p[1])});n.nodeValue=t})}
  if(reg==='puhe'){
